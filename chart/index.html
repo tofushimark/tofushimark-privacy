@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>チャート解説</title>
+<meta name="claude:search" content="株価チャートの分析アプリ。ダブルボトム、三尊、三角もち合い、窓などの特徴的なチャートを実際の株価から自動で見つけて並べ、線や印を描きながら1ステップずつ解説する。株価の表・CSVやチャートのスクリーンショットも読み込める。白と黒を基調にしたアプリ画面。stock chart pattern gallery, technical analysis explainer, candlestick.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="チャート解説"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#131316" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131316);--ink:light-dark(#17171a,#f1f1f3);--sub:light-dark(#6a6a73,#a2a2ad);--line:light-dark(#e6e6ea,#2b2b31);--soft:light-dark(#f5f5f7,#1c1c21);--hl:light-dark(#e9e4fb,#352c58);--up:light-dark(#d0392b,#ff7567);--dn:light-dark(#2f66c4,#78a6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom));font-feature-settings:"palt"}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 12px}button:disabled{opacity:.3;cursor:default}
+.p{background:var(--ink);color:var(--bg);border-radius:22px;padding:0 22px;font-weight:500}.q{background:var(--soft);border-radius:22px;padding:0 18px;font-weight:500}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em}h2{font-size:22px;line-height:1.4;font-weight:700}
+.w{max-width:1160px;margin:auto;padding-inline:20px}.s{color:var(--sub);font-size:14px;line-height:1.65}.up{color:var(--up)}.dn{color:var(--dn)}a{color:inherit;text-underline-offset:3px}canvas{display:block;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:0 8px env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:220px;min-height:60px;font-size:14px;color:var(--sub);position:relative}nav button[aria-current=page]{color:var(--ink);font-weight:700}nav button[aria-current=page]::before{content:"";position:absolute;inset:-1px 24% auto;height:3px;background:var(--ink);border-radius:0 0 3px 3px}
+#v-charts{padding-top:28px}.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -12px}.tabs button{flex:none;color:var(--sub);font-size:15px}.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--ink)}
+.card{display:block;width:100%;text-align:left;padding:0;min-height:0;line-height:1.5}.card canvas{background:var(--soft);border-radius:14px;transition:opacity .15s}.card:hover canvas{opacity:.8}
+.card h3{font-size:16px;font-weight:700;margin-top:10px}.card p{font-size:13px;color:var(--sub);line-height:1.55}.card p b{font-weight:500;color:var(--ink)}
+#hero{margin:20px 0 34px}#hero h3{font-size:24px;margin-top:14px;line-height:1.35}#hero p{font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px;margin:16px 0 40px}
+@media(min-width:900px){body{padding-bottom:0}nav{position:sticky;inset:0 0 auto;border-top:0;border-bottom:1px solid var(--line)}nav button[aria-current=page]::before{inset:auto 24% -1px;border-radius:3px 3px 0 0}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px}#hero .card{display:grid;grid-template-columns:1.8fr 1fr;gap:32px;align-items:center}#hero h3{font-size:30px}h1{font-size:40px}}
+</style>
+<nav aria-label="画面"><button data-v="charts">特徴チャート</button><button data-v="explain">解説</button><button data-v="import">読み込む</button><button data-v="terms" aria-haspopup="dialog">用語</button></nav>
+<section class="view w" id="v-charts"><h1>特徴のあるチャート</h1><p class="s" style="margin-top:8px">実際の株価から自動で見つけた場面です。選ぶと、形・決まり手・その後を順に解説します。</p>
+<div id="install" hidden style="background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:18px"><b>ホーム画面に置く</b><p class="s">iPhoneのSafariで共有ボタンを押し、「ホーム画面に追加」を選びます。次からはアイコンで開けます。</p></div><div id="hero"></div><div class="tabs" id="flt" role="group" aria-label="型の種類"></div>
+<div id="groups"></div>
+<div id="today" hidden style="padding-bottom:40px"><h2>いま話題の銘柄を探す</h2><p class="s">Claudeがニュースを検索し、値動きに特徴が出た銘柄を出典つきで挙げます。</p><div class="row" id="mkt" style="margin:10px -12px 0"></div><div style="margin:14px 0"><button class="p" id="find">探す</button></div><p id="fmsg" class="s" role="status"></p><div id="found"></div></div></section>
+<style>
+#v-explain{padding-top:16px}.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}#nm{font-size:22px}#px{font-size:30px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right}#px small{display:block;font-size:14px;margin-top:4px}
+.row{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}.row button{flex:none;font-size:14px;color:var(--sub)}.row button[aria-pressed=true]{color:var(--ink);font-weight:700;background:var(--soft);border-radius:22px}.row i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+#cv{touch-action:pan-y;margin:10px 0 4px}#bar{display:flex;gap:4px;margin:2px 0 8px}#bar button{flex:1;min-height:28px;padding:0;position:relative}#bar button::after{content:"";position:absolute;inset:12px 0 auto;height:3px;border-radius:2px;background:var(--line)}#bar button.on::after{background:var(--ink)}
+#txt h2{font-size:26px;line-height:1.35;margin-bottom:10px}#txt .read{font-size:17px}#txt p{white-space:pre-line}#txt dl{margin:18px 0 0}#txt dt{font-size:13px;color:var(--sub);padding-top:12px;border-top:1px solid var(--line)}#txt dd{margin:2px 0 12px;font-size:15px}
+.go{display:flex;gap:10px;margin-top:18px;align-items:center}.go .p{flex:1}
+#rows{margin:10px 0 44px}#rows button{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:11px 0;align-items:center}#rows span{font-size:15px;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}#rows b{font-size:15px;font-weight:500}#rows [aria-current=true] b,#rows [aria-current=true] span{font-weight:700;color:var(--ink)}
+@media(max-width:899px){.go{position:sticky;bottom:calc(61px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;margin-top:0}#cv{width:calc(100% + 40px);margin-inline:-20px}}
+@media(min-width:900px){#two{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:0 44px}#two>div:last-child{position:sticky;top:76px;align-self:start}#rows{columns:2;column-gap:44px}#rows button{break-inside:avoid}}
+</style>
+<section class="view w" id="v-explain" hidden><div class="row" id="src" style="margin:0 -12px 10px"></div>
+<div class="hd"><div><h1 id="nm"></h1><p class="s" id="dt"></p></div><div id="px"></div></div>
+<div id="two"><div><canvas id="cv" role="img" aria-label="ローソク足チャートと解説"></canvas><div class="row" id="ctl" style="margin-inline:-12px"></div><div class="row" id="ctl2" style="margin-inline:-12px"></div></div>
+<div id="say"><div id="bar"></div><div id="txt" aria-live="polite"></div><div class="go"><button class="q" id="prev">戻る</button><button class="p" id="next">次へ</button></div><div class="row" style="margin:8px -12px 0"><button id="play">自動で進める</button><button id="save" hidden>画像で保存</button></div></div></div>
+<h2 id="lh" style="margin-top:36px"></h2><div id="rows"></div></section>
+<style>
+#v-import{padding-top:28px}.f{display:grid;gap:12px;margin:16px 0 48px;max-width:640px}.f label{font-size:14px;color:var(--sub)}input[type=text],textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:12px 14px;font-size:16px}textarea{min-height:130px;resize:vertical;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}.msg{font-size:15px;white-space:pre-line;font-weight:500}.msg:empty{display:none}.pick{display:grid;place-items:center;min-height:50px;border-radius:25px;cursor:pointer;text-align:center;padding:0 18px;font-weight:500;color:var(--ink)!important;font-size:16px!important;background:var(--soft)}.pick.p{color:var(--bg)!important;background:var(--ink)}.pick:focus-within{outline:2px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.hit{border-top:1px solid var(--line);padding:14px 0}.hit h3{font-size:17px}.hit p{font-size:15px}
+footer{border-top:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--sub);padding-block:18px 28px}
+</style>
+<section class="view w" id="v-import" hidden><h1>チャートを読み込む</h1>
+<h2 style="margin-top:28px">株価の表から</h2><p class="s">始値・高値・安値・終値の表を貼り付けるか、CSVを選びます。正確な数値で解説し、特徴的な場面も自動で探します。同じコードで続けて貼ると、日付をまとめます。</p>
+<div class="f"><div class="two"><div><label for="code">コード</label><input type="text" id="code" autocapitalize="characters" placeholder="7203 / AAPL" autocomplete="off"></div><div><label for="name">銘柄名</label><input type="text" id="name" placeholder="例 アップル" autocomplete="off"></div></div><p id="lk" class="s"></p><div><label for="paste">株価の表（日足か週足）</label><textarea id="paste" placeholder="日付　始値　高値　安値　終値　出来高（Date Open High Low Close Volumeも可）"></textarea></div><button class="p" id="go" style="min-height:50px;border-radius:25px">解説を作る</button><label class="pick">CSVを選ぶ<input type="file" id="csv" accept=".csv,.txt,.tsv,.json,text/csv,text/plain"></label><input type="file" id="shot" hidden><button id="stop" hidden></button><p id="shotmsg" hidden></p><p class="msg" id="msg" role="status"></p></div></section>
+<div class="w" id="askbox" hidden><h2>このチャートについて質問する</h2><p class="s">表示中の計算結果をもとにClaudeが答えます。</p><div class="f"><input type="text" id="q" aria-label="質問" placeholder="例 お客様にどう説明する？"><button class="p" id="ask">質問する</button><p id="ans" role="status" style="white-space:pre-line"></p></div></div>
+<footer><div class="w">株価の出典：Google（現アルファベット）は公開サンプルデータ（matplotlib付属、2004〜2008年、米ドル）。読み込んだ株価はこの端末のブラウザだけに保存されます。日数は営業日で数えています。型の判定はこのアプリの条件による自動判定です。テクニカル分析の一般的な見方で、投資の助言や株価の予想ではありません。お客様向けに使う場合は、社内の広告審査の手順に従ってください。</div></footer>
+<style>
+body.us{--up:light-dark(#12805a,#3ecf8e);--dn:light-dark(#d0392b,#ff7567)}
+.term{display:inline;min-height:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted 1.5px;text-underline-offset:5px;text-decoration-color:var(--sub)}
+#sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;height:86dvh;max-height:none;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;overflow:hidden}#sheet::backdrop{background:rgba(0,0,0,.42)}
+#sheet[open]{display:flex;flex-direction:column}#sh{display:flex;justify-content:space-between;align-items:center;padding:10px 8px 0 20px}#sh button{color:var(--sub);font-size:15px}#sb{overflow-y:auto;padding:4px 20px calc(28px + env(safe-area-inset-bottom));flex:1;overscroll-behavior:contain}
+#tq{margin:8px 0 6px}.tl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;line-height:1.5}.tl.nf{grid-template-columns:1fr}.tl b{display:block;font-size:16px;font-weight:700}.tl span span{font-size:13px;color:var(--sub);display:block}.tl svg,.tl i{width:72px;height:48px;background:var(--soft);border-radius:8px;display:block}
+#sb h3{font-size:14px;color:var(--sub);font-weight:500;margin:22px 0 2px}#sb h2{font-size:26px;margin-top:4px}.big{width:100%;height:200px;background:var(--soft);border-radius:14px;margin:16px 0 4px;display:block}#sb dl{margin:16px 0}#sb dt{font-size:13px;color:var(--sub);padding-top:12px;border-top:1px solid var(--line)}#sb dd{margin:2px 0 12px}
+@media(min-width:900px){#sheet{margin:auto 0 auto auto;height:100dvh;border-radius:0;max-width:480px}}@media(max-width:899px){nav button{font-size:13px;padding:0 4px}}
+</style>
+<dialog id="sheet" aria-label="用語辞典"><div id="sh"><button id="tb" style="margin-left:-12px">用語の一覧</button><button id="tc">閉じる</button></div><div id="sb"></div></dialog>
+<script src="terms.js"></script><script src="pages.js"></script><script src="google.js"></script><script src="engine.js"></script><script src="scenes.js"></script><script src="app.js"></script>
+</body></html>
